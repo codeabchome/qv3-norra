@@ -91,6 +91,9 @@ def istek(yol, yontem='GET', govde=None, tur=None):
                     if 'One moment' in ham and deneme < 2:
                         print('kalkan sayfası, bekleniyor', 120 * (deneme + 1), 'sn', flush=True)
                         time.sleep(120 * (deneme + 1)); continue
+                    if 'One moment' in ham:
+                        print('Kalkan geçilemedi; bir sonraki saatlik koşuda yeniden denenecek.', flush=True)
+                        sys.exit(0)
                     print('JSON DEGIL:', y.status, y.headers.get('content-type'), y.headers.get('server'), y.geturl().split('/wp-json')[-1][:60], re.sub(r'\s+',' ',ham)[:100], '| TITLE:', (re.search(r'<title>(.*?)</title>', ham, re.S) or [None,''])[1][:80], '| cf-mitigated:', y.headers.get('cf-mitigated'), '| len', len(ham), flush=True)
                     raise
         except urllib.error.HTTPError as h:
