@@ -4,7 +4,7 @@ Girdi: [{anahtar, slug, slug_en, sembol, baslik, seo_baslik, aciklama, kisaca, i
 Çıktı: <dil>.json (aynı sıra) + rapor.json. Günlüğe metin basılmaz (açık depo)."""
 import html, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 
-DILLER = 'en de ar az bn nl fr hi id it ja ms pt ru zh es th ug ur'.split()
+DILLER = os.environ.get('DILLER', 'en de ar az bn nl fr hi id it ja ms pt ru zh es th ug ur').replace(',', ' ').split()
 LATIN = {'en', 'de', 'nl', 'fr', 'it', 'es', 'pt', 'id', 'ms', 'az'}
 KOD = {'zh': 'zh-CN'}
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
@@ -101,6 +101,7 @@ def main(girdi, cikti):
             if len(seo) > 65:
                 seo = baslik + ' | ' + ek if len(baslik + ' | ' + ek) <= 65 else kirp(baslik, 65)
             if dil == 'en': slug = t['slug_en']
+            elif dil == 'ru': slug = t['slug_en'] + '-ru'  # ODY kurali (19 Ara 2026)
             elif dil in LATIN:
                 slug = slugla(re.sub(r'[|:?!].*$', '', baslik))
                 if slug == t['slug_en'] or not slug: slug = slugla(baslik) + '-' + dil

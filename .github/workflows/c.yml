@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       parti: { description: 'c/girdi/<parti>.json', default: 'parti-01' }
+      diller: { description: 'virgullu dil listesi', default: 'en,de,ru' }
 permissions:
   contents: write
 concurrency: { group: c, cancel-in-progress: false }
@@ -22,6 +23,7 @@ jobs:
           P="${{ github.event.inputs.parti }}"
           [ -z "$P" ] && P=$(git diff --name-only HEAD~1 HEAD -- c/girdi | head -1 | xargs -r basename | sed 's/\.json$//')
           [ -z "$P" ] && { echo "parti yok"; exit 0; }
+          export DILLER="${{ github.event.inputs.diller || 'en,de,ru' }}"
           python c/cevir.py "c/girdi/$P.json" "c/sonuc/$P/"
       - name: Kaydet
         run: |
