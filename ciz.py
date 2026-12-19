@@ -8,7 +8,7 @@ Kimlik: GitHub Actions OIDC jetonu (audience=qv3-norra). Gizli anahtar yok; site
 bu deponun main dalından gelen jetonu kabul eder.
 SINIR: bir koşuda en fazla kapak (varsayılan 400) · ARA: yüklemeler arası sn (varsayılan 1.5)
 """
-import io, json, os, pathlib, sys, time, urllib.request, urllib.error
+import io, json, os, pathlib, re, sys, time, urllib.request, urllib.error
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -86,7 +86,7 @@ def istek(yol, yontem='GET', govde=None, tur=None):
                 try:
                     return json.loads(ham)
                 except ValueError:
-                    print('JSON DEGIL:', y.status, y.headers.get('content-type'), y.headers.get('server'), y.geturl().split('/wp-json')[-1][:60], ham[:160].replace(os.environ['SITE'], '<SITE>'), flush=True)
+                    print('JSON DEGIL:', y.status, y.headers.get('content-type'), y.headers.get('server'), y.geturl().split('/wp-json')[-1][:60], re.sub(r'\s+',' ',ham)[:100], '| TITLE:', (re.search(r'<title>(.*?)</title>', ham, re.S) or [None,''])[1][:80], '| cf-mitigated:', y.headers.get('cf-mitigated'), '| len', len(ham), flush=True)
                     raise
         except urllib.error.HTTPError as h:
             if h.code in (502, 503, 504, 508) and deneme < 2:   # sunucu meşgul: bekle
