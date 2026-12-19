@@ -82,7 +82,12 @@ def istek(yol, yontem='GET', govde=None, tur=None):
     for deneme in range(3):
         try:
             with urllib.request.urlopen(r, timeout=60) as y:
-                return json.loads(y.read().decode('utf-8'))
+                ham = y.read().decode('utf-8', 'replace')
+                try:
+                    return json.loads(ham)
+                except ValueError:
+                    print('JSON DEGIL:', y.status, y.headers.get('content-type'), y.headers.get('server'), y.geturl().split('/wp-json')[-1][:60], ham[:160].replace(os.environ['SITE'], '<SITE>'), flush=True)
+                    raise
         except urllib.error.HTTPError as h:
             if h.code in (502, 503, 504, 508) and deneme < 2:   # sunucu meşgul: bekle
                 time.sleep(30 * (deneme + 1)); continue
