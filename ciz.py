@@ -73,19 +73,24 @@ def jeton():
 
 def istek(yol, yontem='GET', govde=None, tur=None):
     site = os.environ['SITE'].rstrip('/')
-    r = urllib.request.Request(site + yol, data=govde, method=yontem)
-    r.add_header('X-DK-Kapak-Jeton', jeton())
-    r.add_header('User-Agent', UA)
-    r.add_header('Cache-Control', 'no-cache')
-    if tur:
-        r.add_header('Content-Type', tur)
     for deneme in range(3):
+        r = urllib.request.Request(site + yol, data=govde, method=yontem)
+        r.add_header('X-DK-Kapak-Jeton', jeton())   # her denemede taze jeton
+        r.add_header('User-Agent', UA)
+        r.add_header('Cache-Control', 'no-cache')
+        if tur:
+            r.add_header('Content-Type', tur)
         try:
             with urllib.request.urlopen(r, timeout=60) as y:
                 ham = y.read().decode('utf-8', 'replace')
                 try:
                     return json.loads(ham)
                 except ValueError:
+                    # Sunucunun (Turhost/LiteSpeed) bot kalkanı ara sıra "One moment, please..." sayfası
+                    # döndürüyor; birkaç dakika bekleyip yeniden dene.
+                    if 'One moment' in ham and deneme < 2:
+                        print('kalkan sayfası, bekleniyor', 120 * (deneme + 1), 'sn', flush=True)
+                        time.sleep(120 * (deneme + 1)); continue
                     print('JSON DEGIL:', y.status, y.headers.get('content-type'), y.headers.get('server'), y.geturl().split('/wp-json')[-1][:60], re.sub(r'\s+',' ',ham)[:100], '| TITLE:', (re.search(r'<title>(.*?)</title>', ham, re.S) or [None,''])[1][:80], '| cf-mitigated:', y.headers.get('cf-mitigated'), '| len', len(ham), flush=True)
                     raise
         except urllib.error.HTTPError as h:
