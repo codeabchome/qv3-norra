@@ -1,49 +1,25 @@
-<!doctype html>
-<html><head><meta charset="utf-8">
-<style>
-@font-face{font-family:'K Lora';src:url(fontlar/Lora.ttf);font-weight:400 700}
-@font-face{font-family:'K Naskh';src:url(fontlar/NotoNaskhArabic.ttf);font-weight:400 700}
-@font-face{font-family:'K Nastaliq';src:url(fontlar/NotoNastaliqUrdu.ttf);font-weight:400 700}
-@font-face{font-family:'K Bengali';src:url(fontlar/NotoSerifBengali.ttf);font-weight:400 700}
-@font-face{font-family:'K Devanagari';src:url(fontlar/NotoSerifDevanagari.ttf);font-weight:400 700}
-@font-face{font-family:'K Thai';src:url(fontlar/NotoSerifThai.ttf);font-weight:400 700}
-html,body{margin:0;padding:0;background:#000}
-#k{position:relative;width:1200px;height:675px;overflow:hidden;background:url(zemin.svg) center/cover no-repeat}
-#blok{position:absolute;top:80px;right:70px;width:540px;text-align:right}
-#e{color:#E8C97A;font-size:19px;font-weight:600;opacity:.95;white-space:nowrap}
-#c{width:64px;height:2px;background:#E8C97A;opacity:.7;margin:18px 0 18px auto}
-#b{color:#FBF3DD;font-weight:700;text-shadow:0 2px 18px rgba(4,14,28,.55);line-break:strict}
-</style></head>
-<body><div id="k"><div id="blok"><div id="e"></div><div id="c"></div><div id="b"></div></div></div>
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'K Tahta';src:url(fontlar/ComicRelief-Bold.ttf);font-weight:700}
+html,body{margin:0;padding:0}#k{position:relative;width:1200px;height:675px;overflow:hidden;background:#fbfcfd}
+#blok{position:absolute;top:0;bottom:0;right:80px;width:560px;display:flex;flex-direction:column;justify-content:center;text-align:right}
+#e{color:#e2483d;font:700 34px 'K Tahta';letter-spacing:.03em;margin-bottom:22px}
+#b{color:#1f3a8a;font-family:'K Tahta';font-weight:700;text-wrap:balance}
+</style></head><body><div id="k"><svg width="1200" height="675" style="position:absolute;inset:0"><rect x="20" y="20" width="1160" height="635" rx="18" fill="#fbfcfd" stroke="#b9c0c8" stroke-width="16"/>
+<path d="M330 140 C200 150 150 300 230 390 C300 470 440 440 470 380 C400 400 300 380 270 300 C240 220 270 170 330 140Z" fill="none" stroke="#1f3a8a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 520 q10-50 60-45 q20-45 80-25 q40-30 80 10 q50 0 45 55 z" fill="none" stroke="#e2483d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M470 170 l12 30 l30 0 l-24 18 l10 30 l-28 -18 l-28 18 l10 -30 l-24 -18 l30 0 z" fill="none" stroke="#e2483d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M560 600 h480" fill="none" stroke="#1f3a8a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div id="blok"><div id="e"></div><div id="b"></div></div></div>
 <script>
-// 1200×675 kapak: sağ üstte etiket + çizgi + başlık (en fazla 3 satır, gerekirse 4).
-const YAZI = {
-  ar:['K Naskh','arap'], ug:['K Naskh','arap'], fa:['K Naskh','arap'], ur:['K Nastaliq','arap'],
-  bn:['K Bengali','hint'], hi:['K Devanagari','hint'], th:['K Thai','tay'],
-  ja:['Noto Serif CJK JP','cjk'], zh:['Noto Serif CJK SC','cjk'], ko:['Noto Serif CJK KR','cjk'],
-};
-const yaziOf = d => YAZI[d] || ['K Lora','latin'];
-const aile = d => `'${yaziOf(d)[0]}','K Lora',serif`;
-
+// Rüya kapağı — "Beyaz tahta" (Bahadır seçti, 19 Ara 2026). 1200×675; sağda etiket + başlık (en çok 3, gerekirse 4 satır).
 async function ciz(v){
-  const dil=v.dil, [yazi,sis]=yaziOf(dil), rtl=!!v.rtl;
-  await Promise.all([document.fonts.load("40px 'K Lora'"), document.fonts.load(`40px '${yazi}'`, 'رؤيا स्वप्न স্বপ্ন ความฝัน 梦 夢')]);
-  await document.fonts.ready;
+  await document.fonts.load("40px 'K Tahta'"); await document.fonts.ready;
   const e=document.getElementById('e'), b=document.getElementById('b');
-  for(const x of [e,b]){ x.lang=dil; x.dir=rtl?'rtl':'ltr'; x.style.fontFamily=aile(dil); x.style.textAlign='right'; }
-  const aralikli = sis==='latin'||sis==='cjk';
+  for(const x of [e,b]){ x.lang=v.dil||'tr'; x.dir=v.rtl?'rtl':'ltr'; }
   e.textContent=v.etiket||''; b.textContent=v.baslik;
-  e.style.letterSpacing=aralikli?'.22em':'0';
-  e.style.textTransform=sis==='latin'?'uppercase':'none';
-  e.style.fontSize=(aralikli?19:22)+'px';
-  if(sis!=='latin') b.style.textWrap='balance';
-  const kat = dil==='ur'?1.7:(sis==='hint'||sis==='tay'?1.4:(sis==='arap'?1.3:1.08));
-  let pt=70, n=1;
-  const dene=(p,enf)=>{ pt=p; b.style.fontSize=p+'px'; b.style.lineHeight=Math.round(p*kat)+'px';
-    n=Math.round(b.getBoundingClientRect().height/Math.round(p*kat)); return n<=enf && b.scrollWidth<=541; };
-  let ok=false;
-  for(let p=(dil==='ur'?58:70); p>=36; p-=2){ if(dene(p,3)){ ok=true; break; } }
-  if(!ok) for(let p=36; p>=28; p-=2){ if(dene(p,4)){ ok=true; break; } }
-  return {ok, punto:pt, satir:n};
+  let pt=80,n=1; const lh=1.12;
+  const dene=(p,enf)=>{pt=p;b.style.fontSize=p+'px';b.style.lineHeight=Math.round(p*lh)+'px';
+    n=Math.round(b.getBoundingClientRect().height/Math.round(p*lh));return n<=enf&&b.scrollWidth<=b.clientWidth+1;};
+  let ok=false; for(let p=80;p>=40;p-=2){if(dene(p,3)){ok=true;break;}}
+  if(!ok) for(let p=40;p>=30;p-=2){if(dene(p,4)){ok=true;break;}}
+  return {ok,punto:pt,satir:n};
 }
 </script></body></html>
