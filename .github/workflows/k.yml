@@ -1,7 +1,7 @@
 name: k
 on:
   schedule:
-    - cron: '41 */3 * * *'      # 3 saatte bir; bekleyen yoksa ~1 dk'da biter
+    - cron: '41 * * * *'      # saatte bir (ORY); bekleyen yoksa ~1 dk'da biter
   workflow_dispatch:
     inputs:
       sinir:
@@ -35,7 +35,7 @@ jobs:
       - name: Kapaklar
         env:
           SITE: ${{ secrets.SITE }}
-          YOL: /wp-json/dkr/v1/kapak
+          YOL: /wp-json/ory/v1/kapak
           SINIR: ${{ github.event.inputs.sinir || '400' }}
           ARA: '1.5'
         run: |
